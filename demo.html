@@ -1,0 +1,73 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruang Data · Asisten indikator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#172f32;font:15px/1.55 system-ui,sans-serif}
+header{background:#103837;color:white;padding:18px 6%}header div,main{max-width:1080px;margin:auto}
+header div,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header strong{font-size:20px;letter-spacing:-.6px}header small{color:#bbdfd5}main{padding:32px 22px}
+h1{letter-spacing:-1.5px;font-size:clamp(29px,4vw,38px);line-height:1.15;margin:0 0 10px}
+p{margin:0 0 14px}small,.muted{color:#4c6566}h2{font-size:20px;margin:0}
+section{background:white;border:1px solid #dce3de;border-radius:18px;padding:24px;margin:22px 0}
+input,button{font:inherit;border:1px solid #cddbd6;border-radius:9px;padding:11px 15px}
+input{flex:1;min-width:200px;color:#173535}button{background:#00665a;color:white;cursor:pointer;font-weight:600}
+button:hover{filter:brightness(.93)}button:disabled{opacity:.6;cursor:wait}
+#contoh button{background:#f5f7f4;color:#285952;font-size:13px;padding:6px 10px;margin:6px 6px 0 0;font-weight:500}
+#contoh{margin-top:8px}#jawab{border-left:3px solid #148071;background:#eff7f3;padding:16px 18px;margin:20px 0 0;white-space:pre-line}
+#refs{font-weight:600;color:#186f64;font-size:13px;margin-top:8px}.wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:16px 0}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e5ebe8}th{font-weight:500;color:#506865;background:#f3f6f3}
+td:first-child{font-weight:700}td:nth-child(5){font-weight:650;color:#00665a}
+#log{white-space:pre-wrap;font-size:14px;margin:12px 0 0}#state{font-size:14px}footer{font-size:13px;color:#526866}
+@media(max-width:650px){main{padding:24px 12px}section{padding:14px}.row{gap:8px}form button{width:100%}}
+</style>
+<header><div><strong>Ruang Data</strong><small>Server lokal &nbsp; / &nbsp; Periode 2026</small></div></header>
+<main><h1>Asisten indikator layanan</h1>
+<div id="state" class="muted">Memeriksa model…</div>
+<section>
+<form class="row" id="ask"><input aria-label="Pertanyaan" id="q" required maxlength="400" placeholder="Tanyakan pedoman, bukti, atau capaian indikator…" autocomplete="off"><button id="go">Tanyakan</button></form>
+<div id="contoh"></div>
+<div id="jawab" role="status" hidden></div><div id="refs"></div>
+</section>
+<section><div class="row"><h2>Hasil perhitungan</h2><button id="send">Kirim ke API tiruan</button></div>
+<div class="wrap"><table><thead><tr><th>Kode</th><th>Indikator</th><th>Nilai dasar</th><th>Target</th><th>Capaian</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<small>Angka ditampilkan hingga dua desimal. Tanda — berarti nilai tidak tersedia atau belum dapat dihitung.</small>
+<div role="status" id="log"></div></section>
+<footer>D01 · Pedoman 2025 (arsip) &nbsp; / &nbsp; D02 · Pedoman 2026 &nbsp; / &nbsp; D03 · Definisi &nbsp; / &nbsp; D04 · Memo koordinasi</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(name,body){
+ const opts=body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{};
+ const r=await fetch('/v1/'+name,opts), d=await r.json();
+ if(!r.ok&&!d.terkirim)throw Error(d.detail||'Permintaan gagal');
+ return d;
+}
+const names=['Air minum perpipaan','Ruang terbuka hijau','Kecelakaan lalu lintas','Jalan mantap','Lampu lalu lintas cerdas'];
+const num=x=>x.toLocaleString('id-ID',{maximumFractionDigits:2});
+async function init(){
+ const d=await api('status');
+ $('state').textContent=d.model+'   ·   '+d.profil.toUpperCase()+'   ·   '+(d.gpu?d.gpu.nama+'   ·   VRAM sistem '+d.gpu.terpakai_mib+' / '+d.gpu.total_mib+' MiB':'RAM model '+d.ram_model_mib+' MiB');
+ for(const r of await api('indikator')){
+  const tr=document.querySelector('tbody').insertRow(), u=r.satuan==='persen'?'%':' per 1.000';
+  for(const value of [r.kode,names[Number(r.kode.slice(1))-1],r.nilai_dasar==null?'—':num(r.nilai_dasar)+u,(r.arah==='minimal'?'≥ ':'≤ ')+r.target+u,r.capaian==null?'—':num(r.capaian)+'%',r.status==='terhitung'?(r.memenuhi?'Memenuhi':'Belum memenuhi'):r.status]){
+   tr.insertCell().textContent=value;
+  }
+ }
+}
+for(const question of ['Berapa target air minum saat ini?','Kapan batas pengumpulan bukti?','Berapa hasil I3?']){
+ const button=document.createElement('button');button.textContent=question;button.onclick=()=>{$('q').value=question;$('q').focus()};$('contoh').append(button);
+}
+$('ask').onsubmit=async e=>{
+ e.preventDefault();const q=$('q').value.trim();if(!q)return;
+ $('go').disabled=true;$('jawab').hidden=false;$('jawab').textContent='Membaca sumber lokal…';$('refs').textContent='';
+ try{const d=await api('tanya',{pertanyaan:q});$('jawab').textContent=d.jawaban;
+ $('refs').textContent=(d.sumber.length?'Sumber '+d.sumber.join(', '):'Tanpa sumber pendukung')+'   ·   '+d.metode+'   ·   '+num(d.ms)+' ms'}
+ catch(err){$('jawab').textContent=err.message}finally{$('go').disabled=false}
+};
+$('send').onclick=async()=>{
+ $('send').disabled=true;$('log').textContent='Mengirim dan memeriksa balasan…';
+ try{const d=await api('kirim',{});$('log').textContent=(d.sukses?'Terverifikasi':'Periksa kegagalan')+' · '+(d.jumlah_di_api??'—')+' baris di API\n'+d.terkirim.map(x=>x.kode+'  '+x.riwayat.join(' → ')).join('     ')}
+ catch(err){$('log').textContent=err.message}finally{$('send').disabled=false}
+};
+init().catch(e=>$('state').textContent=e.message)
+</script></html>

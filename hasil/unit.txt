@@ -1,0 +1,20 @@
+test_4xx_dan_respons_berbeda (test_system.TestSistem.test_4xx_dan_respons_berbeda) ... ok
+test_arsip_dan_aktif (test_system.TestSistem.test_arsip_dan_aktif) ... ok
+test_batas_retry (test_system.TestSistem.test_batas_retry) ... ok
+test_d02 (test_system.TestSistem.test_d02) ... ok
+test_data_kosong (test_system.TestSistem.test_data_kosong) ... ok
+test_english_unknown_and_injection (test_system.TestSistem.test_english_unknown_and_injection) ... ok
+test_injeksi_tidak_masuk_model (test_system.TestSistem.test_injeksi_tidak_masuk_model) ... ok
+test_lebih_dari_seratus (test_system.TestSistem.test_lebih_dari_seratus) ... ok
+test_parafrasa_dan_ringkasan (test_system.TestSistem.test_parafrasa_dan_ringkasan) ... ok
+test_pembagi_nol (test_system.TestSistem.test_pembagi_nol) ... ok
+test_pembilang_nol_sah_dan_konflik_target (test_system.TestSistem.test_pembilang_nol_sah_dan_konflik_target) ... ok
+test_retry_timeout_dan_503 (test_system.TestSistem.test_retry_timeout_dan_503) ... ok
+test_rumus_belum_disahkan (test_system.TestSistem.test_rumus_belum_disahkan) ... ok
+test_tidak_tahu (test_system.TestSistem.test_tidak_tahu) ... ok
+test_ubah_dokumen (test_system.TestSistem.test_ubah_dokumen) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.042s
+
+OK
